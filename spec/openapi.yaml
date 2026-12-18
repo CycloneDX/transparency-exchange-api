@@ -13,7 +13,7 @@ info:
     supply chain by providing a standardized method to share and access critical
     security and compliance information. This automation benefits release management
     and optimizes procurement processes, ensuring timely updates and improving risk management.
-    TEA is developed within the OWASP CycloneDX project and standardised in Ecma International
+    TEA is developed within the OWASP CycloneDX project and standardized in Ecma International
     Technical Committee 54, Task Group 1.
   contact:
     name: Ecma International, TC54-TG1
@@ -39,18 +39,18 @@ paths:
 
         Discovery by TEI resolves the product across TEA servers, using the domain carried
         by the TEI (typically after DNS / `.well-known` selection of an API host).
-        Discovery by PURL requires an already-known API base URL and resolves within that
-        server's inventory.
+        Discovery by PURL requires an already-known API base URL and resolves within the
+        inventory of the server located at the API base URL.
 
         A successful response is a non-empty JSON array of `discovery-info` objects,
         ordered by priority when multiple product releases match (first entry highest).
         If the server does not resolve the identifier, it responds with `404` and
         `error: OBJECT_UNKNOWN`, not `200` with an empty array.
 
-        Parameter values are the identifier itself (not a pre-encoded wire form). Clients
-        shall apply query-parameter serialization once. Servers shall interpret the value
-        after one query-decoding step. Escapes that are part of a PURL value are preserved
-        by that single decode.
+        Values for query parameters correspond to the chosen parameter of `tei` or `purl` (not
+        a pre-encoded wire form). A client shall apply query-parameter serialization once. A
+        server shall interpret the value after one query-decoding step. Escapes which are part
+        of a PURL value are preserved by the single decoding step completed by the server.
 
         Example request lines after serialization:
         - `.../discovery?tei=tei%3A%2F%2Fproducts.example.com%2Fuuid%2F47f51950-b0e2-11f1-adc2-1a52914d44b2`
@@ -59,8 +59,9 @@ paths:
         Unlike `/token`, this operation is required on a conforming TEA API base for the
         advertised version. A conforming `404` uses the shared object-not-found response
         (`error-response`, typically `OBJECT_UNKNOWN`) and means this server does not resolve
-        the identifier, not that `/discovery` is optional or unimplemented. Client
-        recognition of that body and the terminal outcome are defined in the discovery
+        the identifier. The shared object-not-found response does not indicate `/discovery`
+        is optional or unimplemented. Client recognition of the shared object-not-found
+        response body and the terminal outcome are defined in the discovery
         document.
       summary: Resolve an identifier to TEA Product Releases
       operationId: discover
@@ -80,8 +81,8 @@ paths:
           in: query
           required: false
           description: |
-            Package URL (PURL) of the product being discovered, resolved within this TEA
-            server's inventory, as the logical PURL string. Do not pre-encode for the schema
+            Package URL (PURL) of the product being discovered, resolved within the inventory
+            of this TEA server, as the logical PURL string. Do not pre-encode for the schema
             example or client model; apply query-parameter encoding once when forming the
             HTTP request.
           schema:
@@ -241,8 +242,8 @@ paths:
         - TEA Product Release
   /productRelease/{uuid}:
     get:
-      description: Get the TEA Product Release with its latest collection
-      summary: Get a TEA Product Release with its latest collection
+      description: Get the TEA Product Release with the requested release's latest collection
+      summary: Get a TEA Product Release with the requested release's latest collection
       operationId: getProductRelease
       parameters:
         - name: uuid
@@ -253,7 +254,7 @@ paths:
             "$ref": "#/components/schemas/uuid"
       responses:
         '200':
-          description: Requested TEA Product Release and its latest Collection found and returned
+          description: Requested TEA Product Release and the requested release's latest Collection found and returned
           content:
             application/json:
               schema:
@@ -332,7 +333,7 @@ paths:
         Get the latest TEA Collection belonging to the TEA Product Release, that is,
         the collection with the greatest published `version`.
 
-        `404` means the release is unknown; a release always has a latest collection.
+        `404` means the release is unknown; a release always has a “latest” collection.
       summary: Get the latest collection of a TEA Product Release
       operationId: getLatestProductReleaseCollection
       parameters:
@@ -361,7 +362,7 @@ paths:
         - TEA Collection
   /productRelease/{uuid}/collection/{collectionVersion}:
     get:
-      description: Get a specific Collection (by version) for a TEA Product Release by its UUID
+      description: Get a specific Collection (by version) for a TEA Product Release by UUID
       summary: Get one collection version of a TEA Product Release
       operationId: getProductReleaseCollectionByVersion
       parameters:
@@ -533,8 +534,8 @@ paths:
         - TEA Component Release
   /componentRelease/{uuid}:
     get:
-      description: Get the TEA Component Release with its latest collection
-      summary: Get a TEA Component Release with its latest collection
+      description: Get the TEA Component Release with the requested release's latest collection
+      summary: Get a TEA Component Release with the requested release's latest collection
       operationId: getComponentRelease
       parameters:
         - name: uuid
@@ -545,7 +546,7 @@ paths:
             "$ref": "#/components/schemas/uuid"
       responses:
         '200':
-          description: Requested TEA Component Release and its latest Collection found and returned
+          description: Requested TEA Component Release and the requested release's latest Collection found and returned
           content:
             application/json:
               schema:
@@ -624,7 +625,7 @@ paths:
         Get the latest TEA Collection belonging to the TEA Component Release, that is,
         the collection with the greatest published `version`.
 
-        `404` means the release is unknown; a release always has a latest collection.
+        `404` means the release is unknown; a release always has a “latest” collection.
       summary: Get the latest collection of a TEA Component Release
       operationId: getLatestComponentReleaseCollection
       parameters:
@@ -653,7 +654,7 @@ paths:
         - TEA Collection
   /componentRelease/{uuid}/collection/{collectionVersion}:
     get:
-      description: Get a specific Collection (by version) for a TEA Component Release by its UUID
+      description: Get a specific Collection (by version) for a TEA Component Release by UUID
       summary: Get one collection version of a TEA Component Release
       operationId: getComponentReleaseCollectionByVersion
       parameters:
@@ -726,15 +727,15 @@ paths:
         the greatest published `version` — the same revision `/artifact/{uuid}/latest`
         reports. The content this returns changes when a new revision is published, so
         unlike the versioned endpoint the response is not immutable: caches shall
-        revalidate it via `ETag` for the HTTP representation selected after negotiation.
+        revalidate the response via `ETag` for the HTTP representation selected after negotiation.
         The `Content-Location` header is an absolute versioned URL including the API
-        base, version path, and `mediaType` query parameter. That URL identifies the
+        base, version path, and `mediaType` query parameter. The URL returned in `Content-Location` identifies the
         revision and format; HTTP content coding can still be negotiated.
 
-        When serving the content itself (`200`), servers shall return a strong `ETag`
+        When serving the content from the TEA server (`200`), a server shall return a strong `ETag`
         for the HTTP representation selected after negotiation, including content
-        coding, and shall honor `If-None-Match` with `304`.
-        `ETag` is the only conditional validator for these downloads. Servers that support
+        coding, and shall honour `If-None-Match` with `304`.
+        `ETag` is the only conditional validator for these downloads. A server which supports
         `HEAD` for this operation shall return the same headers as `GET` without a response
         body. `302` redirects are outside conditional semantics: `If-None-Match` applies
         only to the TEA-hosted download response, not to following an external `Location`.
@@ -776,15 +777,15 @@ paths:
         Equivalent to the versioned signature endpoint, resolving to the revision with
         the greatest published `version` — the same revision `/artifact/{uuid}/latest`
         reports. As with the latest content endpoint, the response is not immutable and
-        caches shall revalidate it via `ETag` for the HTTP representation selected after
+        caches shall revalidate the response via `ETag` for the HTTP representation selected after
         negotiation. `Content-Location` is an absolute versioned signature URL including
-        the API base, version path, and `mediaType` query parameter. That URL identifies
+        the API base, version path, and `mediaType` query parameter. The URL returned by `Content-Location` identifies
         the revision and format; HTTP content coding can still be negotiated.
 
-        When serving the signature itself (`200`), servers shall return a strong `ETag`
+        When serving the signature from the TEA server (`200`), a server shall return a strong `ETag`
         for the HTTP representation selected after negotiation, including content
-        coding, and shall honor `If-None-Match` with `304`.
-        `ETag` is the only conditional validator for these downloads. Servers that support
+        coding, and shall honour `If-None-Match` with `304`.
+        `ETag` is the only conditional validator for these downloads. A server which supports
         `HEAD` for this operation shall return the same headers as `GET` without a response
         body. `302` redirects are outside conditional semantics: `If-None-Match` applies
         only to the TEA-hosted download response, not to following an external `Location`.
@@ -792,8 +793,8 @@ paths:
         `404` distinguishes the cases by TEA error body: `OBJECT_UNKNOWN` when the
         artifact revision is unknown (or concealed), and `SIGNATURE_NOT_FOUND` when the
         revision exists but the selected format has no signature published. A server
-        concealing an artifact from a client shall answer `OBJECT_UNKNOWN` for every
-        sub-resource of it, including signatures.
+        concealing an artifact from a client shall return `OBJECT_UNKNOWN` for every
+        sub-resource of the requested artifact, including signatures.
       summary: Download the signature of the latest TEA Artifact revision
       operationId: downloadLatestArtifactSignature
       parameters:
@@ -864,30 +865,31 @@ paths:
       description: |
         Download the content of a specific revision of a specific TEA Artifact.
 
-        This endpoint returns the bytes of one `format` of the artifact revision. It is
-        how a TEA server hosts artifact content itself: a format that has no external
-        `url` is retrieved from here, selected by its `mediaType`. A format that has a
-        `url` is retrieved from that external location instead, and this endpoint is not
-        required to serve it.
+        This endpoint returns the bytes of one `format` of the artifact revision when the 
+        TEA server hosts artifact content. A format which has no external
+        `url` is retrieved from this endpoint, selected by `mediaType`. A format which has a
+        `url` is retrieved from the server located at the value of `url` instead, and this endpoint is not
+        required to serve the requested artifact.
 
-        A TEA access token is sent only to the TEA server's own API base URL. External
-        `url` targets are retrieved without it. They are openly accessible or require
+        A client shall only send a TEA access token to the API base URL of the TEA server. External
+        `url` targets shall be requested by the client without use of the access token.
+        External targets shall either be openly accessible or require
         credentials the client arranges separately. Expiring storage links should not
         be published in `url`; the server answers from this endpoint, including with `302`.
 
-        When serving the content itself (`200`), servers shall return a strong `ETag`
+        When serving the content from the TEA server (`200`), a server shall return a strong `ETag`
         for the HTTP representation selected after negotiation, including content
-        coding, and shall honor `If-None-Match` with `304`.
-        `ETag` is the only conditional validator for these downloads. Servers that support
+        coding, and shall honour `If-None-Match` with `304`.
+        `ETag` is the only conditional validator for these downloads. A server which supports
         `HEAD` for this operation shall return the same headers as `GET` without a response
         body. `302` redirects are outside conditional semantics: `If-None-Match` applies
         only to the TEA-hosted download response, not to following an external `Location`.
 
         How long a cache may retain the response depends on whether the content is
         publicly accessible: see `artifact-cache-control-immutable`. Immutability does
-        not imply that shared caches may store access-controlled responses. Successful
+        not imply shared caches may store access-controlled responses. Successful
         responses include `Content-Location` as an absolute URL of this versioned
-        download including the `mediaType` query parameter. That URL identifies the
+        download including the `mediaType` query parameter. The URL returned in `Content-Location` identifies the
         revision and format; HTTP content coding can still be negotiated.
       summary: Download the content of one TEA Artifact revision
       operationId: downloadArtifactByVersion
@@ -931,37 +933,39 @@ paths:
         Download the detached signature for one format of a specific revision of a
         specific TEA Artifact.
 
-        This is the counterpart of the artifact content endpoint, for TEA servers that
-        host signatures themselves: a format that has no external `signatureUrl` is
-        retrieved from here, selected by its `mediaType`. A format that has a
-        `signatureUrl` is retrieved from that external location instead, and this
-        endpoint is not required to serve it.
+        This is the counterpart of the artifact content endpoint. This endpoint returns a
+        signature when the TEA server hosts signatures. A format which has no external `signatureUrl` is
+        retrieved from this endpoint, selected by `mediaType`. A format
+        which has a
+        `signatureUrl` is retrieved from the server located at the value of
+        `signatureUrl` instead, and this
+        endpoint is not required to serve the signature.
 
         Signatures are per format: each format of a revision is a distinct sequence of
-        bytes and therefore has its own signature. The `mediaType` parameter selects which
-        format's signature is returned, not the format of the signature itself.
+        bytes and therefore has its own signature. The `mediaType` parameter is what selects which
+        signature is returned based on requested format.
 
         This specification makes no assumption about the signature technology in use, and
         does not model the signing algorithm, key, or certificate chain; the response is
-        the signature as published. A client that cannot determine how to verify what it
-        receives should treat the signature as unusable rather than as invalid.
+        the signature as published. A client which cannot determine how to verify a response
+        should treat the signature as unusable rather than as invalid.
 
         `404` distinguishes the cases by TEA error body: `OBJECT_UNKNOWN` when the
         artifact revision is unknown (or concealed), and `SIGNATURE_NOT_FOUND` when the
         revision exists but the selected format has no signature published. A server
-        concealing an artifact from a client shall answer `OBJECT_UNKNOWN` for every
-        sub-resource of it, including signatures.
+        concealing an artifact from a client shall respond `OBJECT_UNKNOWN` for every
+        sub-resource of the requested artifact, including signatures.
 
-        When serving the signature itself (`200`), servers shall return a strong `ETag`
+        When serving the signature from the TEA server (`200`), a server shall return a strong `ETag`
         for the HTTP representation selected after negotiation, including content
-        coding, and shall honor `If-None-Match` with `304`.
-        `ETag` is the only conditional validator for these downloads. Servers that support
+        coding, and shall honour `If-None-Match` with `304`.
+        `ETag` is the only conditional validator for these downloads. A server which supports
         `HEAD` for this operation shall return the same headers as `GET` without a response
         body.
         `302` redirects are outside conditional semantics: `If-None-Match` applies only
         to the TEA-hosted download response, not to following an external `Location`.
         Successful responses include `Content-Location` as an absolute URL of this
-        versioned signature download including the `mediaType` query parameter. That URL
+        versioned signature download including the `mediaType` query parameter. The URL returned in `Content-Location`
         identifies the revision and format; HTTP content coding can still be negotiated.
       summary: Download the signature of one TEA Artifact revision
       operationId: downloadArtifactSignatureByVersion
@@ -1004,21 +1008,21 @@ paths:
       description: |
         Exchange credentials for a TEA access token.
 
-        A TEA server that requires authentication on any of its endpoints shall
+        A TEA server which requires authentication on any of its endpoints shall
         implement this endpoint, and shall support the `client_credentials` grant type
         with HTTP Basic client authentication (RFC 6749 section 2.3.1, RFC 7617): the
         API key identifier is sent as the user-id and the API key secret as the
-        password. A server that requires no authentication need not implement it.
+        password. A server which requires no authentication need not implement the token endpoint.
 
-        Clients do not probe this endpoint to discover whether authentication is
-        required: they issue the resource request, and a `401` response carrying a
+        A client shall not probe this endpoint to discover whether authentication is
+        required: clients issue resource requests, and a `401` response carrying a
         `WWW-Authenticate: Bearer` challenge is the signal to obtain a token here. A
-        `404` from this endpoint, with or without a TEA error body, means only that it is
-        not implemented. A server that mounts the path without implementing the exchange
-        should answer with the shared object-not-found response and `error:
+        `404` from this endpoint, with or without a TEA error body, means only that the token endpoint is
+        not implemented. A server which mounts the path without implementing the exchange
+        should respond with the shared object-not-found response and `error:
         NOT_IMPLEMENTED`.
 
-        Servers may support additional grant types for federated identity, for example
+        A server may support additional grant types for federated identity, for example
         SAML 2.0 assertions (RFC 7522) or JWT assertions (RFC 7523), and may authenticate
         the client with mutual TLS (RFC 8705) instead of Basic. Whichever grant type is
         used, the token returned by this endpoint is the only credential accepted on the
@@ -1027,20 +1031,19 @@ paths:
         RFC 8693 token exchange (`urn:ietf:params:oauth:grant-type:token-exchange`) is
         outside the scope of the TEA 1.0 interoperable authentication profile. TEA 1.0 does
         not specify the request or response contract for this grant. Implementations may
-        support it as an extension by separate agreement, but clients shall not assume its
-        availability based solely on TEA 1.0 conformance. Such extensions do not remove the
-        requirement for servers requiring authentication to support the
+        support RFC 8693 as an extension by separate agreement, but a client shall not assume
+        availability of token exchange based solely on TEA 1.0 conformance. Such extensions do not remove the
+        requirement for a server requiring authentication to support the
         `client_credentials` baseline.
 
-        The access token is opaque to the client: clients shall not inspect, parse, or
-        depend on its contents.
+        The access token is opaque to the client: a client shall not inspect, parse, or
+        depend on the contents of the access token.
 
         The empty security requirement on this operation does not authorize anonymous
-        `client_credentials` issuance. It only allows the alternate client-authentication
-        methods described above (for example, mutual TLS, JWT client assertion
-        (RFC 7523), or credentials in the request body). For the baseline
+        `client_credentials` issuance. The allowed alternate client-authentication
+        methods are described above. For the baseline
         `client_credentials` grant with HTTP Basic, unauthenticated requests shall not be
-        accepted: servers shall respond with `401`, `error: invalid_client`, and a
+        accepted: a server shall respond with `401`, `error: invalid_client`, and a
         `WWW-Authenticate: Basic` challenge (see `401-token-error`; RFC 6749 section 5.2).
       summary: Exchange credentials for a TEA access token
       operationId: requestToken
@@ -1073,7 +1076,7 @@ components:
       type: string
       description: |
         Timestamp, RFC 3339 in UTC with the `Z` designator. Offsets are not accepted;
-        servers shall convert to UTC before emitting. Fractional seconds are optional and
+        a server shall convert to UTC before emitting. Fractional seconds are optional and
         preserved as sent. All timestamps in this specification use this schema.
       format: date-time
       pattern: "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?Z$"
@@ -1099,9 +1102,9 @@ components:
         Enumeration of identifier types.
 
         `COMPLIANCE_DOCUMENT` marks a TEA Component or TEA Component Release as carrying a
-        compliance document (for example a SOC 2 report), so that it can be discovered with
+        compliance document (for example a SOC 2 report). The compliance document can then be discovered with
         `idType=COMPLIANCE_DOCUMENT` on `/components` and `/componentReleases`; the
-        document itself is published as a TEA Artifact of the component release. It shall
+        actual compliance document is published as a TEA Artifact of the component release. `COMPLIANCE_DOCUMENT` shall
         not be used on products, product releases, distributions, or CLE events.
       enum:
         - CPE
@@ -1185,7 +1188,7 @@ components:
       properties:
         uuid:
           description: |
-            A unique identifier for the TEA Product Release. Within an API base it
+            A unique identifier for the TEA Product Release. Within an API base this identifier
             shall not also identify a Component Release; see `doc/tea-uuid-scope.md`.
           "$ref": "#/components/schemas/uuid"
         product:
@@ -1209,7 +1212,7 @@ components:
           type: boolean
           description: |
             A flag indicating pre-release (or beta) status.
-            May be disabled after the creation of the release object, but can't be enabled after creation of an object.
+            May be disabled after the creation of the release object, but cannot be enabled after creation of an object.
         identifiers:
           type: array
           description: |
@@ -1220,7 +1223,7 @@ components:
         components:
           type: array
           description: |
-            Array of component references that compose this product release. A component reference can optionally include
+            Array of component references which compose this product release. A component reference can optionally include
             the UUID of a specific component release to pin the exact version.
           items:
             "$ref": "#/components/schemas/component-ref"
@@ -1246,7 +1249,7 @@ components:
 
     product-release-with-collection:
       description: |
-        A TEA Product Release together with its latest collection.
+        A TEA Product Release together with the requested release's latest collection.
 
         Extends `product-release` with a `latestCollection` property; every field of
         `product-release` applies unchanged.
@@ -1361,7 +1364,7 @@ components:
       properties:
         uuid:
           description: |
-            A unique identifier of the TEA Component Release. Within an API base it
+            A unique identifier of the TEA Component Release. Within an API base this identifier
             shall not also identify a Product Release; see `doc/tea-uuid-scope.md`.
           "$ref": "#/components/schemas/uuid"
         component:
@@ -1385,7 +1388,7 @@ components:
           type: boolean
           description: |
             A flag indicating pre-release (or beta) status.
-            May be disabled after the creation of the release object, but can't be enabled after creation of an object.
+            May be disabled after the creation of the release object, but cannot be enabled after creation of an object.
         identifiers:
           type: array
           description: Array of identifiers for the component release
@@ -1486,17 +1489,17 @@ components:
           type: string
           description: |
             Direct download URL for the distribution. This is always a location outside
-            the TEA API. A TEA access token is sent only to the TEA server's own API base
-            URL, never to an external URL: distribution locations are either openly
+            the TEA API. A TEA access token is sent only to the API base
+            URL of the TEA server, never to an external URL: distribution locations are either openly
             accessible, pre-signed, or require credentials the client arranges
             separately.
           format: uri
         signatureUrl:
           type: string
           description: |
-            Direct download URL for the distribution's external signature. As with `url`,
+            Direct download URL for the external signature of the distribution. As with `url`,
             this is always a location outside the TEA API. A TEA access token is sent only
-            to the TEA server's own API base URL, never to an external URL.
+            to the API base URL of the TEA server, never to an external URL.
           format: uri
         checksums:
           type: array
@@ -1548,7 +1551,7 @@ components:
 
     component-release-with-collection:
       description: |
-        A TEA Component Release together with its latest collection.
+        A TEA Component Release together with the requested release's latest collection.
 
         Extends `component-release` with a `latestCollection` property; every field of
         `component-release` applies unchanged.
@@ -1614,13 +1617,14 @@ components:
 
         Every component release and product release has a collection. If no artifacts have
         been published when the release first becomes retrievable, the server serves version 1
-        with an empty `artifacts` list and `updateReason.type: INITIAL_RELEASE`. That version
-        is immutable like any other; the first artifacts are published as version 2.
+        with an empty `artifacts` list and `updateReason.type: INITIAL_RELEASE`. The version
+        which includes the empty `artifacts` list
+        is immutable like any other; the first artifacts are published at minimum as version 2.
       properties:
         uuid:
           description: |
             UUID of the TEA Collection object.
-            A TEA Collection shall use the same UUID as its parent Product Release or
+            A TEA Collection shall use the same UUID as the Collection's parent Product Release or
             Component Release. Within an API base, a Product Release and a
             Component Release shall not share a UUID. Consequently, Collections belonging
             to different parent releases have different UUIDs. Versions of the same
@@ -1629,12 +1633,12 @@ components:
         version:
           type: integer
           description: |
-            TEA Collection version, incremented by 1 each time its content changes.
+            TEA Collection version, incremented by 1 each time the collection content changes.
             Versions start with 1. Content changes include replacing an embedded artifact
             with a newer revision (for example one published because an external `url` or
-            `signatureUrl` changed). If a Collection adopts that new artifact revision, the
+            `signatureUrl` changed). If a Collection adopts a new artifact revision, the
             server shall publish a new Collection version. Previously published Collection
-            versions shall remain unchanged. Classification of that adoption follows
+            versions shall remain unchanged. Classification of revision adoption follows
             `collection-update-reason-type`.
         createdDate:
           description: The date when the TEA Collection version was created.
@@ -1713,10 +1717,10 @@ components:
         Type of TEA collection update.
 
         `VEX_UPDATED` covers adding or revising an artifact of type `VULNERABILITIES`,
-        including a revision whose external `url` or `signatureUrl` changed. VEX and VDR
-        share that type. `ARTIFACT_UPDATED` covers a new revision of an artifact whose
-        type is not `VULNERABILITIES`, including a revision whose external `url` or
-        `signatureUrl` changed. Replacing an embedded artifact revision solely because its
+        including a revision with a changed external `url` or `signatureUrl`. VEX and VDR
+        share the `VULNERABILITIES` type. `ARTIFACT_UPDATED` covers a new revision of an artifact with a
+        type other than `VULNERABILITIES`, including a revision containing a changed external `url` or
+        `signatureUrl`. Replacing an embedded artifact revision solely because the associated
         published `url` or `signatureUrl` changed is `VEX_UPDATED` when the artifact type
         is `VULNERABILITIES`, and `ARTIFACT_UPDATED` otherwise. Removing an artifact,
         including one of type `VULNERABILITIES`, counts as `ARTIFACT_REMOVED`.
@@ -1729,7 +1733,7 @@ components:
         When a collection version other than the first contains changes of more than one
         kind, the server shall set `updateReason.type` to the first applicable value in
         this order: `VEX_UPDATED`, `ARTIFACT_REMOVED`, `ARTIFACT_ADDED`, `ARTIFACT_UPDATED`.
-        `comment` can describe the other changes. A client that needs the complete set of
+        `comment` can describe the other changes. A client which needs the complete set of
         changes should compare the version with the previous one.
       enum:
         - INITIAL_RELEASE
@@ -1761,13 +1765,13 @@ components:
             Together with `uuid` uniquely identifies the TEA Artifact.
             Successive revisions cover content changes and changes to any published
             field, including external `url` or `signatureUrl` values. Each published
-            revision is immutable. For a fixed artifact UUID, version, and format, the
-            server shall ensure that successful content retrieval through its download
+            revision is immutable. For a fixed artifact UUID, version, and format, a
+            server shall ensure successful content retrieval through the download
             endpoint, including retrieval after following redirects, yields unchanged
-            artifact bytes after HTTP transfer coding and content coding are removed,
-            and that successful signature retrieval through its signature download
-            endpoint yields unchanged signature bytes on the same terms. Changing only
-            a download response's `Location`, or only its HTTP content coding, while
+            artifact bytes after HTTP transfer coding and content coding are removed. Similarly,
+            a server shall ensure successful signature retrieval through the signature download
+            endpoint yields unchanged signature bytes on the same terms. Changing only the
+            `Location` of a download response, or only the HTTP content coding of a response, while
             preserving those bytes, does not require a new artifact or collection version.
           type: integer
         name:
@@ -1782,12 +1786,12 @@ components:
         distributionIds:
           type: array
           description: |
-            Array of TEA Component Release distributions that this TEA Artifact applies to.
+            Array of the applicable TEA Component Release distributions for this TEA Artifact.
             If absent or empty, the TEA Artifact applies to all distributions.
           items:
             "$ref": "#/components/schemas/uuid"
             description: |
-              The distribution IDs of the TEA component release distributions that this TEA Artifact applies to.
+              The distribution IDs of the applicable TEA component release distributions for this TEA Artifact.
         formats:
           type: array
           minItems: 1
@@ -1860,8 +1864,8 @@ components:
             The Media Type of the document.
 
             A media type shall appear at most once across the `formats` of a single TEA
-            Artifact revision, so that every format can be selected unambiguously by
-            media type when downloading its content or its signature.
+            Artifact revision, so any format can be selected unambiguously by
+            media type when downloading the content or signature of an artifact.
         description:
           type: string
           description: A free text describing the TEA Artifact
@@ -1870,34 +1874,35 @@ components:
           description: |
             External download URL for this format of the TEA Artifact.
 
-            This is always a location outside the TEA API. When present, clients shall
-            retrieve the content from it. When absent, the TEA server hosts the content
-            itself and clients shall retrieve it from the artifact download endpoint,
-            `/artifact/{uuid}/{artifactVersion}/download`, selecting this format by its
+            This is always a location outside the TEA API. When present, a client shall
+            retrieve the artifact content from this URL. When absent, the TEA server hosts the content
+            and the client shall retrieve artifact content from the artifact download endpoint,
+            `/artifact/{uuid}/{artifactVersion}/download`, selecting this format by
             `mediaType`.
 
-            `url` and `signatureUrl` should be stable URLs. Servers should not publish
-            pre-signed or otherwise expiring URLs in them. A server that serves content
-            from expiring storage links shall omit them and answer from the download
-            endpoints, with `302` where the bytes live elsewhere.
+            `url` and `signatureUrl` should be stable URLs. A server should not publish
+            pre-signed or otherwise expiring URLs as values for the `url` and `signatureUrl`
+            string. A server which serves content
+            from expiring storage links shall omit the expiring links and repond from the download
+            endpoints with an HTTP status code of `302` with a redirect to where the bytes live elsewhere.
 
-            A TEA access token is sent only to the TEA server's own API base URL, never
+            A client shall only send a TEA access token to the API base URL of the TEA server, never
             to an external URL. External locations are either openly accessible or require
             credentials the client arranges separately.
 
             External `url` values are part of the published artifact revision. Changing
             `url` shall create a new artifact revision, even when content bytes and
             checksums are unchanged. The server shall preserve the URLs published on each
-            historical artifact revision. If a Collection adopts that new revision,
+            historical artifact revision. If a Collection adopts a newly-created revision,
             collection versioning follows `collection.version`.
 
-            Byte stability for content retrieved through the server's download endpoint
+            Byte stability for content retrieved through the download endpoint of a server
             follows `artifact.version`.
 
             The TEA server does not control the bytes behind an external `url`, so for
-            every format that has a `url` the server shall publish at least one checksum:
+            every format which has a `url` the server shall publish at least one checksum:
             the checksums are the integrity statement for the revision. Content retrieved
-            from `url` that does not match them is not the content of that revision.
+            from `url` which does not match a published checksum is not the content of the requested revision.
           format: uri
         signatureUrl:
           type: string
@@ -1906,13 +1911,13 @@ components:
             Artifact.
 
             As with `url`, this is always a location outside the TEA API. When present,
-            clients shall retrieve the signature from it. When absent, clients shall
-            retrieve it from the artifact signature download endpoint,
+            a client shall retrieve the artifact signature from this URL. When absent, a client shall
+            retrieve the artifact signature from the artifact signature download endpoint,
             `/artifact/{uuid}/{artifactVersion}/signature/download`, selecting this
-            format by its `mediaType`; that endpoint returns `404` when no signature is
+            format by `mediaType`; the artifact signature download endpoint returns `404` when no signature is
             published for the format. The same access-token, stable-URL, and revision rules
             as for `url` apply to `signatureUrl`. Byte stability for signature retrieval
-            through the server's signature download endpoint follows `artifact.version`.
+            through the signature download endpoint of a server follows `artifact.version`.
 
             This specification does not define which signature technology is used, nor
             model the signing algorithm, key, or certificate chain.
@@ -1921,20 +1926,20 @@ components:
           type: array
           minItems: 1
           description: |
-            Checksums for this artifact format's content bytes (the payload retrieved
+            Checksums for the content bytes of this artifact format (the payload retrieved
             from `url` or from the artifact download endpoint for this `mediaType`),
             not the detached signature. When present, `checksums` shall contain at least
             one entry. When `url` is present, `checksums` is required. Those checksums are
-            the integrity statement for that external `url`. Content retrieved from `url`
-            that does not match them is not the content of that revision.
+            the integrity statement for the external `url`. Content retrieved from `url`
+            which does not match the checksum is not the content of the requested revision.
 
-            Published checksums shall be calculated over the artifact format's bytes
-            before HTTP content coding is applied. Clients verifying them shall first
+            Published checksums shall be calculated over the bytes of an artifact format
+            before HTTP content coding is applied. A client verifying checksums shall first
             remove any HTTP transfer coding and content coding, and shall not otherwise
-            transform or canonicalize the artifact bytes. An artifact that is itself
-            compressed, such as a `.gz` file, stays in that form. The TEA servers
-            shall not declare the artifact's own compression as HTTP content coding,
-            because clients would then remove it and the checksum would not match.
+            transform or canonicalize the artifact bytes. An artifact which is
+            compressed, such as a `.gz` file, stays in the original form. The TEA server
+            shall not declare the original compression of an artifact as HTTP content coding,
+            because a client would then remove the compression and the checksum would not match.
           items:
             "$ref": "#/components/schemas/checksum"
     checksum:
@@ -1942,7 +1947,7 @@ components:
       description: |
         Integrity digest for identified content bytes. `algValue` is the lowercase
         hexadecimal encoding of the digest produced by `algType` over those bytes.
-        The hex length shall match the algorithm's digest size (for example 40 for
+        The hex length shall match the standard digest size for a given algorithm (for example 40 for
         SHA-1, 64 for SHA-256 / SHA3-256 / BLAKE2b-256 / BLAKE3, 96 for SHA-384 /
         SHA3-384 / BLAKE2b-384, 128 for SHA-512 / SHA3-512 / BLAKE2b-512).
       properties:
@@ -1992,14 +1997,14 @@ components:
     error-response:
       type: object
       description: |
-        TEA API error body. Servers shall emit exactly this shape: `error` is one of the
+        TEA API error body. A server shall emit exactly this shape: `error` is one of the
         values of `unknown-error-type`, and `message` is the only other property allowed.
-        Clients recognize a TEA error by an `application/json` response whose body is a
+        A client may recognize a TEA error by an `application/json` response body matching a
         JSON object with a string `error` property. Other JSON 404 bodies are not TEA error
         responses.
 
         Any `4xx` from a resource endpoint may carry an `error-response` body; when
-        present, `error` is from `unknown-error-type`. Clients shall not require a body.
+        present, `error` is from `unknown-error-type`. A client shall not require a body.
       additionalProperties: false
       properties:
         error:
@@ -2007,8 +2012,8 @@ components:
         message:
           type: string
           description: |
-            Optional human-readable explanation for diagnostics. Clients shall not
-            interpret it programmatically.
+            Optional human-readable explanation for diagnostics. A client shall not
+            interpret the content programmatically.
       required:
         - error
 
@@ -2031,8 +2036,8 @@ components:
           description: |
             Supported TEA API versions at this server, without a leading `v`. Each value
             is full SemVer 2.0.0 (MAJOR.MINOR.PATCH with optional prerelease and build
-            metadata). Clients select the highest mutually supported version and append
-            `/v` followed by that exact string.
+            metadata). A client shall select the highest mutually supported version and append
+            `/v` followed by the exact version string.
           type: array
           minItems: 1
           items:
@@ -2043,7 +2048,7 @@ components:
         priority:
           description: |
             Optional priority for this server (0.0 to 1.0, where 1.0 is highest priority).
-            If omitted in the JSON response, clients shall treat the effective priority as 1.0 when
+            If omitted in the JSON response, a client shall treat the effective priority as 1.0 when
             ordering servers (the same rule as for `.well-known/tea` endpoint `priority`).
           type: number
           format: float
@@ -2062,7 +2067,7 @@ components:
         A successful `/discovery` response is a non-empty array of these objects, ordered
         by priority when more than one release matches (first entry highest).
         `.well-known/tea` selects where `/discovery` is called; `servers[]` lists API bases
-        that serve this product release (same version and priority selection rules). A
+        which serve this product release (same version and priority selection rules). A
         `rootUrl` need not appear in the well-known endpoint list.
       additionalProperties: false
       properties:
@@ -2072,7 +2077,7 @@ components:
           example: d4d9f54a-abcf-11ee-ac79-1a52914d44b1
         servers:
           description: |
-            Non-empty array of TEA servers that serve this product release. Each entry
+            Non-empty array of TEA servers which serve this product release. Each entry
             has `rootUrl` (without trailing slash) and `versions`.
           type: array
           minItems: 1
@@ -2102,9 +2107,9 @@ components:
     cle-version-specifier:
       type: object
       description: |
-        Which versions an event affects. Exactly one of `version` or `range`. `range` is an
+        Versions affected by an event. Exactly one of `version` or `range`. `range` is an
         ECMA-428 version specification (`vers`). `version` names a single version without a
-        `vers` scheme and is a TEA extension: it maps to `vers:<scheme>/<version>` when the
+        `vers` scheme and is a TEA extension: `version` maps to `vers:<scheme>/<version>` when the
         ecosystem is known.
       properties:
         version:
@@ -2151,7 +2156,7 @@ components:
           description: License identifier (used by released event type)
         supersededByVersion:
           type: string
-          description: Version string that supersedes the affected versions (used by supersededBy event type)
+          description: Version string which supersedes the affected versions (used by supersededBy event type)
         identifiers:
           type: array
           description: |
@@ -2226,48 +2231,48 @@ components:
     cle:
       type: object
       description: |
-        Lifecycle events for the object this endpoint is called on, as a TEA projection of
+        Lifecycle events for the requested object, as a TEA projection of
         the Common Lifecycle Enumeration (ECMA-428, 1st edition).
 
         This is not a CLE document. The document envelope (`$schema`, `identifier`,
-        `updatedAt`, and `index` / `next` page chaining) is not carried: the TEA object the
-        response belongs to supplies the identity, and TEA has its own pagination. The event
-        vocabulary, ordering and semantics are those of ECMA-428; the field shapes are TEA's.
-        A consumer that needs a CLE document applies the mapping rules below and adds the
-        envelope; a producer that holds a CLE document applies them in reverse. Publishers
-        that need a bit-identical CLE 1.0.0 document publish it as a TEA Artifact in a
-        release collection, as artifact type `OTHER` until a dedicated type exists; the
+        `updatedAt`, and `index` / `next` page chaining) is not carried: the TEA object to which the
+        response belongs supplies the identity, and TEA manages pagination. The event
+        vocabulary, ordering, and semantics are those of ECMA-428; the field shapes are specified by TEA.
+        A consumer which needs a CLE document applies the mapping rules below and adds the
+        envelope; a producer which holds a CLE document applies the mapping rules in reverse. Publishers
+        which need to provide bit-identical CLE 1.0.0 document may publish such a document as a TEA Artifact in a
+        release collection, with artifact type `OTHER` until a dedicated type exists. The
         same artifact may be referenced from more than one collection. The CLE endpoints
-        are not a substitute for that document.
+        are not a substitute for the CLE 1.0.0 document.
 
         Mapping to ECMA-428:
         - `identifiers[]` on `componentRenamed` uses the TEA `identifier` shape (`idType`,
           `idValue`); CLE uses `type` / `value` with the same meaning.
         - A version specifier `{ version }` names one version without a `vers` scheme,
-          because a TEA server does not always know the package ecosystem. It corresponds to
+          because a TEA server does not always know the package ecosystem. The version specifier corresponds to
           the CLE range `vers:<scheme>/<version>` once the scheme is known. `{ range }` is a
           CLE range as-is.
-        - `cle-event` is one flat object. The fields ECMA-428 requires or permits for each
-          event type apply as written there; servers shall populate the required ones and
-          omit fields that do not belong to the type.
+        - `cle-event` is one flat object. The fields required or permitted by ECMA-428 for each
+          event type apply as described in ECMA-428; a server shall populate the required fields and
+          omit fields which do not belong to the type.
 
-        Selection. Servers shall return in `events` a subset of the events of the CLE data
-        they hold for the component or product, and shall not alter an event beyond the
-        mapping above. On a release endpoint, servers may omit events scoped to other
-        versions: events whose `versions` do not cover the release's `version`, and
-        `released` events whose `version` differs from it. Events that name no version,
+        Selection. A server shall return in `events` a subset of the events of the CLE data
+        held by the server for the component or product, and shall not alter an event beyond the
+        mapping above. On a release endpoint, a server may omit events scoped to other
+        versions: events with `versions` which do not cover the `version` of the release, and
+        `released` events for versions other than the chosen release. Events which name no version,
         other than `withdrawn` events, apply to the component as a whole and are retained.
-        Inclusion of `withdrawn` events follows the rule below. Servers shall not otherwise
-        reduce the set, and in particular shall not collapse it to the latest event per
-        type. Servers shall not renumber event `id` values. Servers shall include a
-        `withdrawn` event if, and only if, they include the event it withdraws.
+        Inclusion of `withdrawn` events follows the rule below. A server shall not otherwise
+        reduce the set, and in particular shall not collapse the set to the latest event per
+        type. A server shall not renumber event `id` values. A server shall include a
+        `withdrawn` event if, and only if, the response also includes the event withdrawn by the `withdrawn` event.
         `definitions.support` shall contain at least the policies referenced by the
         included events.
 
-        `events` shall be ordered by `id` descending, as in ECMA-428. A server that provides CLE
-        for an object answers `200`, with an empty `events` array when no event has been
-        recorded yet. A server that does not provide CLE for the object answers `404` with
-        `error: NOT_IMPLEMENTED`; `error: OBJECT_UNKNOWN` means the object itself is unknown.
+        `events` shall be ordered by `id` descending, as in ECMA-428. A server which provides CLE
+        for an object responds `200`, with an empty `events` array when no event has been
+        recorded yet. A server which does not provide CLE for the object responds `404` with
+        `error: NOT_IMPLEMENTED`; `error: OBJECT_UNKNOWN` means the object is unknown.
       properties:
         events:
           type: array
@@ -2323,7 +2328,7 @@ components:
         nextPageToken:
           type: string
           description: |
-            An opaque token that can be used in a following request to retrieve the next page of results.
+            An opaque token which can be used in a following request to retrieve the next page of results.
 
             This field shall be present when `hasNext` is `true`.
             This field shall not be included when `hasNext` is `false`.
@@ -2439,7 +2444,7 @@ components:
         grant_type:
           type: string
           description: |
-            OAuth 2.0 grant type. Servers shall support `client_credentials`. Servers may
+            OAuth 2.0 grant type. A server shall support `client_credentials`. A server may
             support assertion grants (`urn:ietf:params:oauth:grant-type:saml2-bearer`,
             `urn:ietf:params:oauth:grant-type:jwt-bearer`). Token exchange
             (`urn:ietf:params:oauth:grant-type:token-exchange`) is outside the TEA 1.0
@@ -2449,7 +2454,7 @@ components:
           type: string
           description: |
             Optional space-delimited scope request (RFC 6749 section 3.3). TEA does not
-            define scope values; servers may ignore this parameter.
+            define scope values; a server may ignore this parameter.
         assertion:
           type: string
           description: Assertion value, when an assertion grant type is used (RFC 7521 section 4.1).
@@ -2473,12 +2478,12 @@ components:
         expires_in:
           type: integer
           description: |
-            Lifetime of the access token in seconds. Servers should include this so that
-            clients can re-authenticate before expiry rather than on failure.
+            Lifetime of the access token in seconds. A server should include this so
+            a client can re-authenticate before expiry rather than on failure.
           example: 3600
         scope:
           type: string
-          description: Granted scope, when it differs from the scope requested.
+          description: Granted scope, when the granted scope differs from the scope requested.
     token-error-response:
       type: object
       description: Token error response, as defined in RFC 6749 section 5.2.
@@ -2516,7 +2521,7 @@ components:
       description: |
         HTTP content codings applied to the selected representation, listed in the
         order applied (RFC 9110). When no content coding is applied, the server should
-        omit this header. An artifact's own compression, such as a `.gz` file, is not
+        omit this header. The compression of an artifact, such as in the form of a `.gz` file, is not
         HTTP content coding and shall not be declared here.
       schema:
         type: string
@@ -2526,12 +2531,12 @@ components:
       description: |
         The server shall provide a strong entity tag for the selected HTTP
         representation. Representations with different bytes shall have different
-        strong entity tags, including representations that differ because of HTTP
+        strong entity tags, including representations which differ because of HTTP
         content coding. Artifact revision immutability does not require all HTTP
-        representations of that revision to share an entity tag.
+        representations of a specific revision to share an entity tag.
 
-        Intermediaries that compress on the fly often weaken the entity tag, which does
-        not meet this requirement. Servers that offer content coding can serve
+        An intermediary which compresses on the fly often weakens the entity tag and fails to
+        meet this requirement. A server which offers content coding can serve
         precompressed variants, or assign their own strong entity tag to each coded
         representation.
       required: true
@@ -2541,7 +2546,7 @@ components:
       description: |
         When provided, `Repr-Digest` shall contain a digest of the complete selected
         HTTP representation data, including any applied content coding and excluding
-        transfer coding, as defined in RFC 9530. It does not replace verification
+        transfer coding, as defined in RFC 9530. `Repr-Digest` does not replace verification
         against the published checksums in the artifact metadata.
       schema:
         type: string
@@ -2549,12 +2554,12 @@ components:
       description: |
         Cache policy for a specific artifact or signature revision. Artifact and signature
         bytes remain unchanged after HTTP decoding. A server may use `immutable` only
-        when the selected HTTP representation, including its content-coded bytes, will
-        remain unchanged throughout the response's freshness lifetime. Otherwise, the
+        when the selected HTTP representation, including the content-coded bytes of the selected representation, will
+        remain unchanged throughout the freshness lifetime of the response. Otherwise, the
         server shall omit `immutable`.
 
         Responses containing access-controlled content shall use `Cache-Control`
-        `private` or `no-store`. Servers shall use `public` only for content available
+        `private` or `no-store`. A server shall use `public` only for content available
         without authorization. Immutability does not imply public accessibility (see
         RFC 9111 section 5.2.2.9).
       schema:
@@ -2565,14 +2570,15 @@ components:
           - 'no-store'
     artifact-cache-control-latest:
       description: |
-        The latest revision is a moving target: which revision it resolves to changes
-        when a new revision is published. Servers shall not mark it immutable and
-        shall require revalidation, so that a cache reuses a stored representation only
-        after confirming, through that representation's `ETag`, that the selected
+        The latest revision is a moving target; when a new revision is published, the resolved
+        value of the latest revision will also change. A server shall not include the string
+        `immutable` in an `artifact-cache-control-latest` value. A server
+        shall require revalidation to ensure a cache reuses a stored representation only
+        after confirming, through the `ETag` of the representation, the selected
         representation has not changed.
 
         As with versioned downloads, responses containing access-controlled content
-        shall use `private` or `no-store` (for example `private, no-cache`). Servers
+        shall use `private` or `no-store` (for example `private, no-cache`). A server
         shall use `public` only for content available without authorization.
       required: true
       schema:
@@ -2583,12 +2589,12 @@ components:
           - 'no-store'
     artifact-content-location:
       description: |
-        Absolute URL of the versioned content download for the revision and format this
-        response was resolved to, per RFC 9110 section 8.7. It includes the TEA API base,
+        Absolute URL of the versioned content download for the resolved revision and format
+        response, per RFC 9110 section 8.7. The `artifact-content-location` includes the TEA API base,
         version path, and a `mediaType` query parameter naming the selected format. The
         URL identifies the revision and format. HTTP content coding can still be
-        negotiated on a follow-up `GET`. A client that needs a stable reference to that
-        revision and format uses this URL rather than the `latest` URL.
+        negotiated on a follow-up `GET`. A client which needs a stable reference to a specific
+        revision and format shall use this URL rather than the `latest` URL.
       required: true
       schema:
         type: string
@@ -2601,7 +2607,7 @@ components:
         format for the same target URI, the server shall include `Accept` in `Vary`,
         including when `Accept` is absent or contains `*/*` (RFC 9110 section 12.5.5).
         An explicit `mediaType` query parameter can remove variation by `Accept` when
-        it completely determines the format.
+        the `mediaType` completely determines the format.
 
         If changing or removing the `Accept-Encoding` request header could change the
         selected content coding for the same target URI, the server shall include
@@ -2626,9 +2632,9 @@ components:
       description: |
         The server shall provide a strong entity tag for the selected HTTP
         representation. Representations with different bytes shall have different
-        strong entity tags, including representations that differ because of HTTP
+        strong entity tags, including representations which differ because of HTTP
         content coding. Artifact revision immutability does not require all HTTP
-        representations of that revision to share an entity tag. Content that is
+        representations of the requested revision to share an entity tag. Content which is
         re-signed is published as a new revision. On-the-fly compression follows
         `artifact-etag`.
       required: true
@@ -2636,8 +2642,8 @@ components:
         type: string
     signature-content-location:
       description: |
-        Absolute URL of the versioned signature download for the revision and format this
-        response was resolved to, per RFC 9110 section 8.7. It includes the TEA API base,
+        Absolute URL of the versioned signature download for the resolved revision and format
+        response, per RFC 9110 section 8.7. The `signature-content-location` includes the TEA API base,
         version path, and a `mediaType` query parameter naming the selected content
         format. The URL identifies the revision and format. HTTP content coding can
         still be negotiated on a follow-up `GET`.
@@ -2666,19 +2672,19 @@ components:
     401-unauthorized:
       description: |
         Authentication required, or the presented access token is expired, revoked, or
-        otherwise invalid. Servers shall include a `WWW-Authenticate` header as defined
+        otherwise invalid. A server shall include a `WWW-Authenticate` header as defined
         in RFC 6750 section 3. On the `invalid_token` error a client may obtain a fresh
         token from `/token` and retry the request once (RFC 6750 section 3.1). The
         `WWW-Authenticate` challenge remains the primary signal; an `error-response` body
         is optional.
 
-        Servers that require no authentication on any endpoint shall not return this
+        A server which does not require authentication on any endpoint shall not return this
         status. On a TEA server where some data is available without authentication, but
         not all, protected endpoints return `401` when no valid token is presented;
-        endpoints that do not require authentication answer without requiring a Bearer
-        token. A protected object shall not answer `404` solely because the client is
-        unauthenticated: absence of a valid token yields `401`, so the client flow can
-        discover that authentication is required.
+        endpoints which do not require authentication respond without requiring a Bearer
+        token. A protected object shall not return `404` solely because the client is
+        unauthenticated; in the absence of a valid token, a server shall return `401` so the client flow can
+        discover authentication is required.
       headers:
         WWW-Authenticate:
           description: Bearer challenge, as defined in RFC 6750 section 3.
@@ -2696,10 +2702,10 @@ components:
         perform this operation. Authorization decisions are server-specific and are not
         constrained by this specification.
 
-        Servers may instead conceal the existence of a resource from an authenticated
-        but unauthorized client by answering `404` (see `404-object-by-id-not-found`).
-        Clients shall treat `403` and that concealing `404` as non-access; neither
-        implies that retrying with the same token will succeed.
+        A server may instead conceal the existence of a resource from an authenticated
+        but unauthorized client by returning `404` (see `404-object-by-id-not-found`).
+        A client shall treat `403` and a concealing `404` as non-access; neither
+        implies retrying with the same token will succeed.
       content:
         application/json:
           schema:
@@ -2709,7 +2715,7 @@ components:
         The content of the requested TEA Artifact format.
 
         The wire `Content-Type` is the `mediaType` of the format returned. The response
-        content key is `*/*` because that type varies by format. `Content-Encoding`,
+        content key is `*/*` because `mediaType` varies by format. `Content-Encoding`,
         when present, names the HTTP content coding of the selected representation.
         `Content-Location` identifies the revision and format; HTTP content coding can
         still be negotiated. `Vary` follows `artifact-vary`.
@@ -2738,11 +2744,11 @@ components:
         The content of the selected format of the latest revision of the TEA Artifact,
         as resolved at the time of the request.
 
-        Identical to `artifact-content` except for its cache policy: the latest revision
+        Identical to `artifact-content` except for the provided cache policy: the latest revision
         changes when a new revision is published, so the response is not immutable and
-        a cache shall revalidate it before reuse. Servers shall return a strong `ETag`
+        a cache shall revalidate the response before reuse. A server shall return a strong `ETag`
         for the selected HTTP representation. Revalidation returns `304 Not Modified`
-        when `If-None-Match` matches that representation's validator. `Content-Location`
+        when `If-None-Match` matches the validator of the requested representation. `Content-Location`
         identifies the revision and format. `Vary` follows the same rules as
         `artifact-content`.
       headers:
@@ -2770,9 +2776,9 @@ components:
         The detached signature for the selected format of the TEA Artifact revision.
 
         The wire `Content-Type` is `application/octet-stream` unless the server knows a
-        more specific media type for the signature it holds, in which case it returns
-        that. The response content key is `*/*` because that type may vary. This
-        specification does not require servers to identify the signature technology.
+        more specific media type for signature of the requested artifact, in which case the server returns
+        the appropriate media type. The response content key is `*/*` because the content key type may vary. This
+        specification does not require a server to identify the signature technology.
         `Content-Encoding`, when present, names the HTTP content coding of the selected
         representation. `Content-Location` identifies the revision and format; HTTP
         content coding can still be negotiated. `Vary` follows `artifact-vary`.
@@ -2801,11 +2807,11 @@ components:
         The detached signature for the selected format of the latest revision of the TEA
         Artifact, as resolved at the time of the request.
 
-        Identical to `artifact-signature-content` except for its cache policy: the latest
+        Identical to `artifact-signature-content` except for the provided cache policy: the latest
         revision changes when a new revision is published, so the response is not
-        immutable and a cache shall revalidate it before reuse. Servers shall return a
+        immutable and a cache shall revalidate the response before reuse. A server shall return a
         strong `ETag` for the selected HTTP representation. Revalidation returns
-        `304 Not Modified` when `If-None-Match` matches that representation's validator.
+        `304 Not Modified` when `If-None-Match` matches the validator of the requested representation.
         `Content-Location` identifies the revision and format. `Vary` follows the same
         rules as `artifact-signature-content`.
       headers:
@@ -2831,9 +2837,9 @@ components:
     304-not-modified:
       description: |
         The representation selected after negotiation has not changed (RFC 9110). The
-        response body is empty. Servers shall repeat `ETag` and `Content-Location` from
-        the would-be successful response for that representation, and shall repeat
-        `Cache-Control` and `Vary` when the corresponding `200` carries them.
+        response body is empty. A server shall repeat `ETag` and `Content-Location` from
+        the would-be successful response for the requested representation, and shall repeat
+        `Cache-Control` and `Vary` when the corresponding `200` carries the applicable headers.
       headers:
         ETag:
           description: |
@@ -2865,14 +2871,14 @@ components:
         The selected representation is available at another location, for example object
         storage addressed by a pre-signed URL. The client follows the `Location` header.
 
-        Changing only this response's `Location`, while preserving the artifact or
+        Changing only the `Location` of this response, while preserving the artifact or
         signature bytes for the selected UUID, version, and format after HTTP content
         coding is removed, does not require a new artifact or collection version.
         Publishing a different external `url` or `signatureUrl` on the artifact
         metadata is a separate change and shall follow the
         `artifact-format` rules for those fields.
 
-        A client shall not send its TEA access token when following a redirect to a
+        A client shall not send a TEA access token when following a redirect to a
         different origin.
       headers:
         Location:
@@ -2887,9 +2893,9 @@ components:
         `mediaType` or `Accept` header. Body is a TEA `error-response` with
         `error: NO_ACCEPTABLE_FORMAT`.
 
-        `NO_ACCEPTABLE_FORMAT` reveals that the artifact revision exists. A server
-        concealing an artifact from a client shall answer `404` with
-        `error: OBJECT_UNKNOWN` for every sub-resource of it, formats included, instead
+        `NO_ACCEPTABLE_FORMAT` reveals the artifact revision exists. A server
+        concealing an artifact from a client shall return `404` with
+        `error: OBJECT_UNKNOWN` for every sub-resource of the concealed artifact, formats included, instead
         of this status.
       content:
         application/json:
@@ -2901,7 +2907,7 @@ components:
       description: Credentials accepted, access token issued
       headers:
         Cache-Control:
-          description: Servers shall set `no-store` on token responses (RFC 6749 section 5.1).
+          description: A server shall set `no-store` on token responses (RFC 6749 section 5.1).
           required: true
           schema:
             type: string
@@ -2923,7 +2929,7 @@ components:
         Client authentication failed (`error: invalid_client`). Returned instead of 400
         when the client attempted to authenticate using the `Authorization` header
         (RFC 6749 section 5.2). For the baseline Basic exchange this includes a missing
-        or invalid `Authorization: Basic` credential. Servers shall include
+        or invalid `Authorization: Basic` credential. A server shall include
         `WWW-Authenticate: Basic`.
       headers:
         WWW-Authenticate:
@@ -2940,24 +2946,24 @@ components:
             error: invalid_client
     404-object-by-id-not-found:
       description: |
-        Either the object is unknown to this server, or — where an endpoint documents it —
-        the server does not provide an optional capability or sub-resource for that object.
+        Either the object is unknown to this server, or—where documented by an endpoint—the
+        server does not provide an optional capability or sub-resource for the requested object.
         The cases are told apart by the TEA error body, never by the status alone:
 
-        - `error: OBJECT_UNKNOWN` — no such object (or its existence is concealed from this
+        - `error: OBJECT_UNKNOWN` — no such object (or the existence of the object is concealed from this
           client).
         - `error: NOT_IMPLEMENTED` — optional capability or endpoint not provided (for CLE:
           lifecycle data; for `/token`: the token endpoint is not implemented). CLE is
-          optional in TEA; clients shall not treat this as a failure of the object itself
+          optional in TEA; a client shall not treat this as a failure of the object
           where the capability is optional.
         - `error: SIGNATURE_NOT_FOUND` — the artifact revision and format exist, but no
-          signature is published for that format. This reveals that the artifact exists; a
-          server concealing an artifact shall answer `OBJECT_UNKNOWN` for every
-          sub-resource of it, signatures included.
+          signature is published for the requested format. This reveals the artifact exists; a
+          server concealing an artifact shall return `OBJECT_UNKNOWN` for every
+          sub-resource of the concealed artifact, signatures included.
 
         Concealment applies only after authentication. A request to a protected object
         with no valid access token shall receive `401` (see `401-unauthorized`), not a
-        concealing `404`. Clients shall not infer from `404` alone whether the object is
+        concealing `404`. A client shall not infer from `404` alone whether the object is
         absent, withheld, or lacking an optional capability or sub-resource.
       content:
         application/json:
@@ -3019,20 +3025,20 @@ components:
     artifact-media-type:
       name: mediaType
       description: |
-        Selects which of the artifact revision's `formats` to return, by its `mediaType`.
-        The parameter value is the media type itself (for example
-        `application/vnd.cyclonedx+json`), not a pre-encoded wire form. Clients shall
-        apply query-parameter serialization once. Servers shall interpret the value after
+        Selects which revision `format` of the artifact to return, by `mediaType`.
+        The parameter value is the media type (for example
+        `application/vnd.cyclonedx+json`), not a pre-encoded wire form. A client shall
+        apply query-parameter serialization once. A server shall interpret the value after
         one query-decoding step.
 
-        Matching against a format's `mediaType` is case-insensitive for the type and
+        Matching against a `mediaType` string is case-insensitive for the type and
         subtype. Parameter names are compared case-insensitively; parameter values
         require exact equality. When omitted, the server selects a format using the
-        request's `Accept` header per RFC 9110 section 12, and falls back to a format of
-        its choice when `Accept` does not constrain the result. In either case the
+        `Accept` header of the request per RFC 9110 section 12, and falls back to a format of
+        the implementation's choice when `Accept` does not constrain the result. In either case the
         `Content-Type` of the response states which format was returned. An explicit
-        `mediaType` can remove variation by `Accept` when it completely determines the
-        format. When it does not, the server shall include `Accept` in `Vary` if
+        `mediaType` can remove variation by `Accept` when `mediaType` completely determines the
+        format. When `mediaType` does not completely determine the format, the server shall include `Accept` in `Vary` if
         changing or removing `Accept` could change the selected format, including when
         `Accept` is absent or contains `*/*`. A `mediaType` query parameter does not
         eliminate variation by `Accept-Encoding`; see `artifact-vary`.
@@ -3048,20 +3054,20 @@ components:
     artifact-signature-media-type:
       name: mediaType
       description: |
-        Selects which of the artifact revision's `formats` the returned signature applies
-        to, by that format's `mediaType`. This is the media type of the signed content,
-        not of the signature. The parameter value is the media type itself, not a
-        pre-encoded wire form. Clients shall apply query-parameter serialization once.
-        Servers shall interpret the value after one query-decoding step.
+        Selects which revision `format` of the artifact for the applicable returned signature,
+        by `mediaType`. This is the media type of the signed content,
+        not of the signature. The parameter value is the media type, not a
+        pre-encoded wire form. A client shall apply query-parameter serialization once.
+        A server shall interpret the value after one query-decoding step.
 
-        Matching against a format's `mediaType` is case-insensitive for the type and
+        Matching against a `mediaType` string is case-insensitive for the type and
         subtype. Parameter names are compared case-insensitively; parameter values
-        require exact equality. When omitted, the server selects a format of its choice.
-        Requests that need a specific format's signature should supply this parameter.
+        require exact equality. When omitted, the server selects a format of the implementation's choice.
+        Requests which need the signature of a specific `format` should supply this parameter.
         Successful responses include `Content-Location` with a `mediaType` query
         parameter naming the selected content format. An explicit `mediaType` can
-        remove variation by `Accept` when it completely determines the signed format.
-        It does not eliminate variation by `Accept-Encoding`; see `artifact-vary`.
+        remove variation by `Accept` when `mediaType` completely determines the signed format.
+        `mediaType` does not eliminate variation by `Accept-Encoding`; see `artifact-vary`.
 
         Example after serialization:
         `.../signature/download?mediaType=application%2Fvnd.cyclonedx%2Bjson`
@@ -3075,12 +3081,12 @@ components:
       name: If-None-Match
       description: |
         Conditional request validator (RFC 9110). For artifact and signature downloads,
-        `ETag` is the only defined validator. Servers evaluate `If-None-Match` with the
+        `ETag` is the only defined validator. A server shall evaluate `If-None-Match` with the
         weak comparison function (RFC 9110 section 13.1.2) against the `ETag` of the
         representation selected after negotiation, including content-coding negotiation,
-        and answer `304` when it matches. The corresponding `304` shall carry that
-        representation's validator and shall carry `Vary` when the `200` would. When
-        present, that `ETag` is a strong validator. Other validators are not defined for
+        and return `304` when the `ETag` matches. The corresponding `304` shall carry the validator of the requested
+        representation validator and shall carry `Vary` when the `200` would. When
+        present, `ETag` is a strong validator. Other validators are not defined for
         these operations.
       in: header
       required: false
@@ -3103,22 +3109,22 @@ components:
       description: |
         An opaque continuation token produced by a previous response.
         This token shall be copied verbatim from the `nextPageToken` value returned by the previous response.
-        Clients shall not parse, construct, or modify this token.
+        A client shall not parse, construct, or modify this token.
 
         The token represents continuation state for the original query, including
         `sortField`, `sortOrder`, result-affecting filters such as `idType` and `idValue`,
         and path parameters such as parent `uuid`.
-        When `pageToken` is supplied, clients shall not change those result-affecting query
-        parameters. Servers shall return `400 Bad Request` if supplied result-affecting query
+        When `pageToken` is supplied, a client shall not change those result-affecting query
+        parameters. A server shall return `400 Bad Request` if supplied result-affecting query
         parameters conflict with the token state. To change any result-affecting parameter,
-        clients shall start a new pagination sequence without `pageToken`.
+        a client shall start a new pagination sequence without `pageToken`.
 
         A `pageToken` is only valid with the same request path and same path parameter values
-        used to obtain it. Clients shall not reuse a `pageToken` across different parent
-        resource paths or different path `uuid` values. Servers shall return `400 Bad Request`
+        used to obtain that `pageToken`. A client shall not reuse a `pageToken` across different parent
+        resource paths or different path `uuid` values. A server shall return `400 Bad Request`
         when a `pageToken` is used with a different path or different path parameter values.
 
-        Servers shall return `400 Bad Request` for malformed, invalid, expired, or conflicting
+        A server shall return `400 Bad Request` for malformed, invalid, expired, or conflicting
         `pageToken` values.
       in: query
       required: false
@@ -3129,7 +3135,7 @@ components:
       description: |
         The direction of the sort.
         
-        The default is `asc` for all paginated resources. Clients that need newest
+        The default sortOrder is `asc` for all paginated resources. A client which needs newest
         release or collection versions first can request `sortOrder=desc`.
 
         The selected sort order applies to both the primary `sortField` and the
@@ -3187,8 +3193,8 @@ components:
         as a deterministic secondary tie-breaker.
 
         When `version` is selected, ordering is by the stored version string according to
-        the server's documented string collation; semantic-version precedence is not implied.
-        Servers shall apply a stable and deterministic string collation for version sorting,
+        the documented string collation of the server; semantic-version precedence is not implied.
+        A server shall apply a stable and deterministic string collation for version sorting,
         and the same collation shall be used consistently across pages for a pagination sequence.
 
         When `releaseDate` is selected, releases without a `releaseDate` shall be ordered
@@ -3226,8 +3232,8 @@ components:
         as a deterministic secondary tie-breaker.
 
         When `version` is selected, ordering is by the stored version string according to
-        the server's documented string collation; semantic-version precedence is not implied.
-        Servers shall apply a stable and deterministic string collation for version sorting,
+        the documented string collation of the server; semantic-version precedence is not implied.
+        A server shall apply a stable and deterministic string collation for version sorting,
         and the same collation shall be used consistently across pages for a pagination sequence.
 
         When `releaseDate` is selected, releases without a `releaseDate` shall be ordered
@@ -3295,15 +3301,15 @@ components:
         accepted on TEA endpoints other than `/token`.
 
         Resource operations declare both this requirement and an empty alternative so
-        that a server can select which objects require authentication: a client may call
+        a server can select which objects require authentication: a client may call
         without a token. Whether a given endpoint actually requires a token is discovered at
         runtime from a `401` Bearer challenge (see `401-unauthorized`), not from this
-        document alone. A server that requires no authentication shall ignore a presented
-        Bearer token. A server that protects some objects but not all may leave some
+        document alone. A server which requires no authentication shall ignore a presented
+        Bearer token. A server which protects some objects but not all may leave some
         endpoints without authentication and protect others. Authorization after
         authentication (filtered views, `403`, or a concealing `404` for an authenticated
         but unauthorized client) remains server-specific. A protected object with no
-        valid token shall answer `401`, not a concealing `404`.
+        valid token shall return `401`, not a concealing `404`.
     basicAuth:
       type: http
       scheme: basic
@@ -3311,11 +3317,11 @@ components:
         API key credentials, presented to `/token` only: the API key identifier as the
         user-id and the API key secret as the password (RFC 7617, RFC 6749 section
         2.3.1). Per RFC 6749 section 2.3.1, the identifier and secret are each encoded as
-        `application/x-www-form-urlencoded` before they are joined with a colon and
-        Base64-encoded for the `Authorization` header. Clients and servers shall apply
-        that encoding so credentials containing `:`, `@`, or other reserved characters
-        interoperate. Servers shall not accept API key credentials directly on other TEA
-        endpoints; clients shall exchange them for an access token first.
+        `application/x-www-form-urlencoded` before being joined with a colon and
+        Base64-encoded for the `Authorization` header. A client or a server shall apply
+        encoding so credentials containing `:`, `@`, or other reserved characters
+        interoperate. A server shall not accept API key credentials directly on other TEA
+        endpoints; a client shall exchange API keys for an access token first.
 security:
   # Bearer token, or no token (server or endpoint that does not require authentication).
   # Protected endpoints still answer 401 with a Bearer challenge when a valid token is required.
@@ -3332,8 +3338,8 @@ tags:
   - name: CLE
   - name: TEA Authentication
     description: |
-      Obtaining a TEA access token. Only a TEA server that requires authentication for
-      some or all of its objects implements these operations; a server that requires no
+      Obtaining a TEA access token. Only a TEA server which requires authentication for
+      some or all of its objects implements these operations; a server which requires no
       authentication need not. See `auth/readme.md`.
 externalDocs:
   description: Transparency Exchange API specification
